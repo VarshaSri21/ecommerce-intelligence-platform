@@ -139,8 +139,10 @@ The replay job treats the CSV as an event log and publishes each row as a Kafka 
 ### Dataset setup
 
 - The full Kaggle CSV is not committed to GitHub.
-- After cloning the repository, download the source dataset manually from Kaggle.
-- Place the file at `data/2019-Nov.csv`.
+- After cloning the repository, download the source dataset manually from Kaggle:
+  `https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store`
+- This project uses only the `2019-Nov.csv` file from that dataset.
+- Place `2019-Nov.csv` at `data/2019-Nov.csv`.
 - The local development flow uses only the first `10,000` rows by default, even though the full source file is much larger.
 
 ## Development mode
