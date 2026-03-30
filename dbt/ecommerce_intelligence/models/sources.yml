@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: analytics
+    schema: analytics
+    tables:
+      - name: trending_products_5m
+      - name: daily_user_ltv
+
+models:
+  - name: trending_products
+    columns:
+      - name: product_id
+        tests: [not_null]
+      - name: gross_revenue
+        tests: [not_null]
+  - name: user_ltv
+    columns:
+      - name: user_id
+        tests: [not_null, unique]

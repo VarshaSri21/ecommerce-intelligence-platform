@@ -1,0 +1,23 @@
+FROM python:3.11-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+ENV SPARK_IVY_DIR=/opt/spark/ivy
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless curl procps \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+COPY pyproject.toml README.md /workspace/
+COPY src /workspace/src
+
+RUN pip install --upgrade pip \
+    && pip install -e .
+
+RUN mkdir -p ${SPARK_IVY_DIR} \
+    && python -c "from pyspark.sql import SparkSession; spark = (SparkSession.builder.master('local[1]').appName('warm-ivy-cache').config('spark.jars.ivy', '${SPARK_IVY_DIR}').config('spark.jars.packages', 'io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5,org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262,org.postgresql:postgresql:42.7.5').getOrCreate()); spark.stop()"

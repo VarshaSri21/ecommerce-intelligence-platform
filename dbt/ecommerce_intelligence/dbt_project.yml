@@ -1,0 +1,11 @@
+name: ecommerce_intelligence
+version: 1.0.0
+config-version: 2
+
+profile: ecommerce_intelligence
+model-paths: ["models"]
+
+models:
+  ecommerce_intelligence:
+    marts:
+      +materialized: view

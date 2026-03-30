@@ -1,0 +1,12 @@
+ecommerce_intelligence:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: postgres
+      port: 15433
+      dbname: ecommerce
+      schema: analytics
+      threads: 4

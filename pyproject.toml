@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecommerce-intelligence-platform"
+version = "0.1.0"
+description = "Local-first data engineering portfolio project with AWS migration path."
+requires-python = ">=3.11"
+dependencies = [
+  "dagster>=1.10.0",
+  "dagster-webserver>=1.10.0",
+  "dbt-core>=1.9.0",
+  "dbt-postgres>=1.9.0",
+  "delta-spark==3.2.0",
+  "faker>=37.0.0",
+  "kafka-python>=2.1.5",
+  "psycopg2-binary>=2.9.10",
+  "pyspark==3.5.5",
+  "pydantic>=2.11.0",
+  "pyarrow>=19.0.0",
+  "python-dotenv>=1.0.1",
+  "requests>=2.32.0",
+  "sqlalchemy>=2.0.38",
+]
+
+[project.optional-dependencies]
+dev = [
+  "black>=25.1.0",
+  "pytest>=8.3.0",
+  "ruff>=0.11.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

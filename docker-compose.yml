@@ -1,0 +1,96 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: kafka
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        cp /tmp/server.properties /opt/kafka/config/server.properties &&
+        /opt/kafka/bin/kafka-storage.sh format -t 5L6g3nShT-eMCtK--X86sw -c /opt/kafka/config/server.properties --ignore-formatted &&
+        exec /opt/kafka/bin/kafka-server-start.sh /opt/kafka/config/server.properties
+    ports:
+      - "9092:9092"
+    volumes:
+      - ./conf/kafka/server.properties:/tmp/server.properties:ro
+
+  minio:
+    image: minio/minio:RELEASE.2025-01-20T14-49-07Z
+    container_name: minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  mc:
+    image: minio/mc:RELEASE.2025-01-17T23-25-50Z
+    container_name: minio-bootstrap
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set local http://minio:9000 minio minio123 &&
+      /usr/bin/mc mb --ignore-existing local/lakehouse &&
+      /usr/bin/mc anonymous set private local/lakehouse
+      "
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_DB: ecommerce
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "15433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  spark-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    container_name: spark-runner
+    depends_on:
+      - kafka
+      - minio
+      - postgres
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      KAFKA_TOPIC: ecommerce.events
+      SOURCE_CSV_PATH: /workspace/data/2019-Nov.csv
+      SOURCE_MAX_ROWS: 10000
+      REPLAY_MAX_ROWS: 10000
+      REPLAY_SLEEP_SECONDS: 0
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: minio
+      MINIO_SECRET_KEY: minio123
+      MINIO_BUCKET: lakehouse
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ecommerce
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      BRONZE_PATH: s3a://lakehouse/bronze/events
+      SILVER_PATH: s3a://lakehouse/silver/events
+      GOLD_PATH: s3a://lakehouse/gold
+      CHECKPOINT_ROOT: s3a://lakehouse/checkpoints
+      WAREHOUSE_SCHEMA: analytics
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    command: sleep infinity
+
+volumes:
+  postgres-data:
