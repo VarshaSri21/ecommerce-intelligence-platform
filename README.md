@@ -60,26 +60,6 @@ Portfolio project for a data engineer with 5 years of experience. The platform d
 `-- README.md
 ```
 
-## Quick start
-
-1. Clone the repository.
-2. Create `.env` from `.env.example`.
-3. Download the Kaggle source file and place it at `data/2019-Nov.csv`.
-4. Create a Python virtual environment and install the project with `pip install -e .[dev]`.
-5. Start local dependencies with `docker compose up -d`.
-6. The default dev configuration processes only `10,000` rows through `SOURCE_MAX_ROWS=10000` and `REPLAY_MAX_ROWS=10000`.
-7. Launch Dagster with:
-   - `dagster dev -m src.orchestration.definitions`
-8. Materialize the `dev_asset_job` flow from the Dagster UI.
-
-If you want to run the same Dagster flow directly from the terminal:
-
-- `make dagster-run-dev`
-
-If `make` is not available on Windows:
-
-- `.\.venv\Scripts\python.exe -c "from src.orchestration.definitions import defs; result = defs.get_job_def('dev_asset_job').execute_in_process(); print(result.success)"`
-
 ## Dagster dev flow
 
 The local Dagster flow is executable end to end for development. It performs the following steps in order:
@@ -160,9 +140,3 @@ On Windows, local PySpark often requires extra Hadoop tooling such as `winutils.
 - Run Spark jobs on `EMR Serverless`, `AWS Glue`, or `EKS`.
 - Move Dagster to `ECS/Fargate` or a managed deployment.
 - Keep dbt models but target `Redshift` or `Snowflake`.
-
-## Resume framing
-
-Example bullet:
-
-`Engineered a local-first lakehouse platform using Kafka, PySpark, Delta Lake, Dagster, dbt, and Terraform to replay Kaggle e-commerce events into Bronze/Silver/Gold datasets and PostgreSQL serving tables for customer LTV analytics.`

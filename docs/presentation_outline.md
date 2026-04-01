@@ -81,7 +81,7 @@
 - Local-first but cloud-ready architecture
 - Streaming plus batch in one project
 - Deterministic orchestration with reproducible dev runs
-- Strong portfolio story for data engineering interviews
+- A stronger project story for data engineering interviews
 
 ## Slide 15 - Conclusion and Next Steps
 - Phase 1 is complete and validated

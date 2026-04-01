@@ -1,11 +1,11 @@
 # Architecture Notes
 
-## Why this project signals mid-senior data engineering experience
+## Why I built it this way
 
-- The platform separates ingestion, curation, and serving concerns.
-- It includes both streaming and batch paths, which mirrors real production systems.
-- It captures operational concerns such as checkpoints, schema control, tests, and infra definitions.
-- It keeps local developer ergonomics while preserving a realistic AWS upgrade path.
+- I wanted the platform to separate ingestion, curation, and serving concerns clearly.
+- I included both streaming and batch paths because that mirrors real production systems more closely than a single-mode pipeline.
+- I treated checkpoints, schema control, tests, and infra definitions as part of the project, not afterthoughts.
+- I kept the platform runnable locally while preserving a realistic AWS upgrade path.
 
 ## Core datasets
 
@@ -59,7 +59,7 @@ User and product reference data are derived from the Kaggle CSV and written to P
 
 ## Dagster local orchestration
 
-The local Dagster `dev_asset_job` is a deterministic, bounded development flow rather than a permanently running stream topology. It:
+The local Dagster `dev_asset_job` is the way I run the pipeline in development. It is deterministic and bounded rather than a permanently running stream topology. It:
 
 1. Starts Docker services.
 2. Resets MinIO lakehouse paths, checkpoints, Kafka topic state, and serving tables.
@@ -69,11 +69,11 @@ The local Dagster `dev_asset_job` is a deterministic, bounded development flow r
 6. Builds Gold `daily_user_ltv`.
 7. Loads serving tables into PostgreSQL.
 
-This gives the project a repeatable local demo path while preserving the architectural shape of a streaming platform.
+This gives me a repeatable local demo path while preserving the architectural shape of a streaming platform.
 
 ## Phase 1 validation
 
-The local pipeline has been validated end to end with these development counts:
+I validated the local pipeline end to end with these development counts:
 
 - Bronze rows: `10,000`
 - Silver rows: `10,000`
@@ -90,3 +90,12 @@ The local pipeline has been validated end to end with these development counts:
 | Local Spark submit | EMR Serverless / Glue |
 | PostgreSQL | RDS PostgreSQL |
 | Dagster local | ECS/Fargate |
+
+## Future plan
+
+In the next phase, I plan to:
+
+- Add more Gold models beyond `daily_user_ltv`.
+- Introduce a lightweight dashboard or presentation layer.
+- Expand infrastructure-as-code coverage for AWS deployment.
+- Strengthen data quality checks and operational monitoring.
